@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>표준 서버 시간 및 시험·실습 타이머</title>
+  <meta name="description" content="한국표준과학연구원(KRISS) 및 공용 NTP 표준 시간 동기화 기반 시험 및 실습 전용 웹 타이머">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap"
+    rel="stylesheet">
+</head>
+
+<body class="light-mode">
+  <div class="app-container" id="appContainer">
+    <!-- 상단 헤더 -->
+    <header class="top-header">
+      <div class="header-left">
+        <h1 class="header-title" id="pageMainTitle">서버 시간</h1>
+        <span class="sync-status-pill" id="syncStatusBadge" title="시간 동기화 상태">
+          <span class="status-dot online"></span>
+          <span class="status-text" id="syncBadgeText">동기화 확인중...</span>
+        </span>
+      </div>
+      <div class="header-right">
+        <!-- 알림음 켜기/끄기 -->
+        <button type="button" class="icon-btn" id="soundToggleBtn" title="알림음 토글" aria-label="알림음 켜기/끄기">
+          <svg class="icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" id="soundWaves"></path>
+          </svg>
+        </button>
+
+        <!-- 다크 모드 전환 -->
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="다크 모드 전환" aria-label="다크 모드 전환">
+          <svg class="icon moon-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon sun-icon" style="display:none;" viewBox="0 0 24 24" width="22" height="22" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <!-- 전체화면 (시험 빔프로젝터용) -->
+        <button type="button" class="icon-btn" id="fullscreenBtn" title="전체화면 (F11)" aria-label="전체화면">
+          <svg class="icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3">
+            </path>
+          </svg>
+        </button>
+
+        <!-- 메뉴 / 설정 (우측 상단 3개 점) -->
+        <button type="button" class="icon-btn kebab-btn" id="menuToggleBtn" title="설정 및 동기화 옵션" aria-label="메뉴 열기">
+          <svg class="icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <circle cx="12" cy="5" r="2"></circle>
+            <circle cx="12" cy="12" r="2"></circle>
+            <circle cx="12" cy="19" r="2"></circle>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 대분류 탭: 표준 시계 / 시험 타이머 / 실습 타이머 -->
+    <nav class="main-mode-nav" aria-label="타이머 주 모드 선택">
+      <button type="button" class="mode-tab active" data-main-mode="clock" id="tabModeClock">
+        표준 시계
+      </button>
+      <button type="button" class="mode-tab" data-main-mode="exam" id="tabModeExam">
+        시험 타이머
+      </button>
+      <button type="button" class="mode-tab" data-main-mode="lab" id="tabModeLab">
+        실습 타이머
+      </button>
+    </nav>
+
+    <!-- 프리셋 알약 탭 (Pill Buttons: 시험/실습 모드에서 표시) -->
+    <div class="pill-bar-wrapper" id="pillBarWrapper" style="display: none;">
+      <!-- 시험 모드 알약 버튼들 -->
+      <div class="pill-container" id="examPillContainer" style="display: none;">
+        <button type="button" class="pill-btn active" data-exam-min="50" id="pillExam50">50분 시험</button>
+        <button type="button" class="pill-btn" data-exam-min="60" id="pillExam60">60분 시험</button>
+        <button type="button" class="pill-btn" data-exam-min="75" id="pillExam75">75분 시험</button>
+        <button type="button" class="pill-btn" data-exam-min="90" id="pillExam90">90분 시험</button>
+        <button type="button" class="pill-btn" data-exam-min="100" id="pillExam100">100분 시험</button>
+        <button type="button" class="pill-btn custom-pill" id="pillExamCustom">직접 설정</button>
+      </div>
+
+      <!-- 실습 모드 알약 버튼들 -->
+      <div class="pill-container" id="labPillContainer" style="display: none;">
+        <button type="button" class="pill-btn active" data-lab-min="0" id="pillLabStopwatch">스톱워치 (자유)</button>
+        <button type="button" class="pill-btn" data-lab-min="30" id="pillLab30">30분 집중</button>
+        <button type="button" class="pill-btn" data-lab-min="45" id="pillLab45">45분 과제</button>
+        <button type="button" class="pill-btn" data-lab-min="90" id="pillLab90">90분 랩실습</button>
+        <button type="button" class="pill-btn custom-pill" id="pillLabCustom">구간 실습</button>
+      </div>
+    </div>
+
+    <!-- 시험/실습 공지 배너 (선택 사항) -->
+    <div class="exam-notice-banner" id="examNoticeBanner" style="display: none;">
+      <span class="notice-tag" id="bannerTag">시험 안내</span>
+      <span class="notice-message" id="bannerMessage">시험 종료 10분 전부터 답안지 검토를 시작하세요.</span>
+    </div>
+
+    <!-- 중앙 원형 타이머/시계 영역 -->
+    <main class="clock-display-area">
+      <div class="circular-dial-wrapper">
+        <svg class="dial-svg" viewBox="0 0 360 360" id="dialSvg" aria-hidden="true">
+          <!-- 배경 원형 그림자 / 테두리 -->
+          <circle class="dial-bg-inner" cx="180" cy="180" r="162" />
+
+          <!-- 시계 눈금 도트 (12개: 0초부터 5초 단위로 녹색 점등) -->
+          <g class="dial-ticks" id="dialTicks"></g>
+
+          <!-- 회색 트랙 (배경 게이지) -->
+          <circle class="dial-track" cx="180" cy="180" r="162" />
+
+          <!-- 활성 프로그레스 아크 (초록색, 12시 방향부터 회전) -->
+          <circle class="dial-progress" id="dialProgress" cx="180" cy="180" r="162" />
+
+          <!-- 애니메이션 선두(앞쪽 끝단) 원형 노브 -->
+          <circle class="dial-knob" id="dialKnob" cx="180" cy="18" r="6.5" />
+        </svg>
+
+        <!-- 원형 내부 콘텐츠 -->
+        <div class="dial-center-content">
+          <!-- 상단 타겟 라벨 (시험 과목명 또는 모드 타이틀) -->
+          <div class="target-label" id="dialTargetLabel" style="display: none;"></div>
+
+          <!-- 메인 시간 디스플레이 -->
+          <div class="time-main-display" id="timeMainDisplay">
+            <span class="time-hhmm" id="timeHHMM">17:45:</span><span class="time-ss" id="timeSS">39</span>
+          </div>
+
+          <!-- 밀리초 디스플레이 (옵션) -->
+          <div class="time-ms-display" id="timeMS" style="display: none;">.00</div>
+
+          <!-- 하단 날짜 / 남은 시간 텍스트 -->
+          <div class="time-sub-info" id="timeSubInfo">2026.10.15. 목요일</div>
+
+          <!-- 시험/실습 진행바 & 퍼센트 (시험/실습 모드일 때 활성화) -->
+          <div class="exam-progress-badge" id="examProgressBadge" style="display: none;">
+            <span class="progress-percent" id="examPercentText">0% 경과</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 시험 / 실습 전용 조작 컨트롤 패널 -->
+      <div class="timer-control-panel" id="timerControlPanel" style="display: none;">
+        <!-- 시작 버튼 위 상태 및 가이드 안내문 -->
+        <div class="timer-guide-message" id="timerGuideMessage">총 시험 시간 50분: 시작 버튼을 누르면 시험 타이머가 진행됩니다</div>
+        <div class="timer-buttons-row">
+          <button type="button" class="btn btn-primary" id="btnTimerStart">시작</button>
+          <button type="button" class="btn btn-secondary" id="btnTimerPause" style="display: none;">일시정지</button>
+          <button type="button" class="btn btn-outline" id="btnTimerReset">초기화</button>
+          <button type="button" class="btn btn-outline" id="btnTimerSettingModal">시간 설정</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 하단 고지 및 동기화 상태 바 -->
+    <footer class="bottom-footer">
+      <div class="footer-info-row">
+        <span class="footer-main-text" id="footerNoticeText">서버 시간 기준이며, 오차가 있을 수 있습니다.</span>
+        <button type="button" class="info-icon-btn" id="btnOpenSyncModal" title="시간 동기화 상세 정보 보기" aria-label="동기화 정보">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 동기화 미세정보 칩 -->
+      <div class="sync-mini-details">
+        <span class="sync-chip" id="syncSourceChip">기준: KRISS 한국표준과학연구원</span>
+        <span class="sync-chip" id="syncOffsetChip">오차: 측정중</span>
+        <button type="button" class="sync-action-link" id="btnQuickSync">지금 동기화</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 모달 1: 시간 동기화 상세 설정 & 상태 다이얼로그 -->
+  <div class="modal-backdrop" id="syncModalBackdrop" style="display: none;">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title">시간 동기화 프로그램 및 상태</h2>
+        <button type="button" class="modal-close-btn" id="btnCloseSyncModal" aria-label="닫기">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="sync-card">
+          <div class="sync-card-header">
+            <span class="sync-card-title">현재 동기화 상태</span>
+            <span class="badge" id="modalSyncBadge">동기화 연결됨</span>
+          </div>
+          <div class="sync-info-grid">
+            <div class="info-item">
+              <span class="info-label">동기화 방식</span>
+              <span class="info-val" id="modalSyncMethod">로컬 Python NTP 프로그램</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">참조 표준 서버</span>
+              <span class="info-val" id="modalSyncServer">time.kriss.re.kr</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">측정된 시간 오차</span>
+              <span class="info-val highlight" id="modalSyncOffset">+0.000 ms</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">네트워크 왕복 지연 (RTT)</span>
+              <span class="info-val" id="modalSyncDelay">0.00 ms</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">마지막 동기화 시점</span>
+              <span class="info-val" id="modalSyncLastTime">-</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">자동 재동기화 주기</span>
+              <span class="info-val">5분 주기 자동 갱신</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-section">
+          <label class="setting-label" for="syncServerUrlInput">시간 동기화 서버 주소</label>
+          <div class="input-with-button">
+            <input type="text" id="syncServerUrlInput" class="form-input" value="http://localhost:8000/api/time"
+              placeholder="국내 표준시 API 주소 (예: http://localhost:8000/api/time)">
+            <button type="button" class="btn btn-primary" id="btnModalSyncNow">지금 동기화</button>
+          </div>
+          <p class="form-help">
+            한국표준과학연구원(KRISS) 원자시계와 연동되는 국내 표준시 API를 사용합니다. 국내 API 서버가 실행되지 않았거나 연결할 수 없는 경우 PC의 로컬 시계를 기본으로 사용합니다.
+          </p>
+        </div>
+
+        <div class="setting-section">
+          <div class="toggle-row">
+            <label for="toggleMilliseconds">밀리초(0.01초 단위) 화면 표시</label>
+            <input type="checkbox" id="toggleMilliseconds" class="toggle-checkbox">
+          </div>
+        </div>
+
+        <div class="setting-section">
+          <label class="setting-label">수동 미세 오차 조정 (밀리초)</label>
+          <div class="manual-adjust-box">
+            <button type="button" class="btn btn-sm btn-outline" id="btnOffsetMinus100">-100ms</button>
+            <button type="button" class="btn btn-sm btn-outline" id="btnOffsetMinus10">-10ms</button>
+            <span class="manual-offset-display" id="manualOffsetValue">0 ms</span>
+            <button type="button" class="btn btn-sm btn-outline" id="btnOffsetPlus10">+10ms</button>
+            <button type="button" class="btn btn-sm btn-outline" id="btnOffsetPlus100">+100ms</button>
+            <button type="button" class="btn btn-sm btn-outline" id="btnOffsetReset">0으로 리셋</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnConfirmSyncModal">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 2: 시험 / 실습 설정 다이얼로그 -->
+  <div class="modal-backdrop" id="examConfigModalBackdrop" style="display: none;">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title">시험 및 실습 타이머 세부 설정</h2>
+        <button type="button" class="modal-close-btn" id="btnCloseExamModal" aria-label="닫기">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-section">
+          <label class="setting-label" for="examTitleInput">시험 / 실습 과목명</label>
+          <input type="text" id="examTitleInput" class="form-input" placeholder="예: 데이터구조 중간고사" value="중간고사">
+        </div>
+
+        <div class="setting-section">
+          <label class="setting-label" for="examNoticeInput">화면 공지사항 안내문</label>
+          <input type="text" id="examNoticeInput" class="form-input"
+            placeholder="예: 시험 종료 10분 전부터 답안지 퇴실 가능, 전자기기 전원 종료" value="시험 중 전자기기 사용 금지">
+        </div>
+
+        <div class="setting-section">
+          <label class="setting-label">타이머 방식 선택</label>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="timerType" value="duration" checked id="radioDuration">
+              진행 시간 지정 (분 단위)
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="timerType" value="targetTime" id="radioTargetTime">
+              종료 시각 직접 지정 (시:분)
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-section" id="durationSettingBox">
+          <label class="setting-label" for="examMinutesInput">시험 진행 시간(분)</label>
+          <div class="input-with-quick">
+            <input type="number" id="examMinutesInput" class="form-input" value="50" min="1" max="300">
+            <div class="quick-chips">
+              <button type="button" class="chip" data-set-min="30">30분</button>
+              <button type="button" class="chip" data-set-min="50">50분</button>
+              <button type="button" class="chip" data-set-min="60">60분</button>
+              <button type="button" class="chip" data-set-min="75">75분</button>
+              <button type="button" class="chip" data-set-min="90">90분</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-section" id="targetTimeSettingBox" style="display: none;">
+          <label class="setting-label" for="examTargetTimeInput">종료 시각 (시:분:초)</label>
+          <input type="time" id="examTargetTimeInput" class="form-input" step="1">
+        </div>
+
+        <div class="setting-section">
+          <label class="setting-label">알림음 설정</label>
+          <div class="checkbox-list">
+            <label class="checkbox-label">
+              <input type="checkbox" id="alarmCheck10m" checked>
+              종료 10분 전 차임벨
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="alarmCheck5m" checked>
+              종료 5분 전 차임벨
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="alarmCheck1m" checked>
+              종료 1분 전 경고 차임벨
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="alarmCheckEnd" checked>
+              시험 종료 알림종 (타종음)
+            </label>
+          </div>
+          <div class="sound-test-row">
+            <button type="button" class="btn btn-sm btn-outline" id="btnTestSoundChime">차임벨 미리듣기</button>
+            <button type="button" class="btn btn-sm btn-outline" id="btnTestSoundEnd">종료음 미리듣기</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCancelExamModal">취소</button>
+        <button type="button" class="btn btn-primary" id="btnApplyExamModal">적용하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
