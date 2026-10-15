@@ -126,24 +126,29 @@ body.dark-mode {
   --shadow-dial: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
-/* 기본 리셋 */
-* {
+/* 기본 리셋 및 뷰포트 스크롤 차단 */
+html {
+  height: 100%;
+  height: 100dvh;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
-  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
 }
 
 body {
   font-family: var(--font-family-base);
   background-color: var(--bg-primary);
   color: var(--text-main);
-  min-height: 100vh;
+  height: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  padding: 16px;
+  justify-content: center;
   transition: background-color 0.25s ease, color 0.25s ease;
   word-break: keep-all;
 }
@@ -152,45 +157,51 @@ body {
 .app-container {
   width: 100%;
   max-width: 680px;
-  min-height: 92vh;
+  height: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
   background-color: var(--bg-surface);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
-  padding: 24px 28px;
+  justify-content: space-between;
+  padding: 12px 18px 10px 18px;
   position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
   transition: all 0.25s ease;
 }
 
-/* 상단 헤더 */
+/* 상단 헤더 (슬림 콤팩트 디자인) */
 .top-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 16px;
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
 }
 
 .header-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .header-title {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text-main);
-  letter-spacing: -0.5px;
+  letter-spacing: -0.3px;
 }
 
 .sync-status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  padding: 3px 9px;
+  gap: 5px;
+  font-size: 11px;
+  padding: 2px 7px;
   border-radius: var(--radius-pill);
   background-color: var(--bg-primary);
   color: var(--text-muted);
@@ -198,8 +209,8 @@ body {
 }
 
 .status-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background-color: #8c949c;
 }
@@ -220,20 +231,25 @@ body {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .icon-btn {
   background: transparent;
   border: none;
   cursor: pointer;
-  padding: 7px;
+  padding: 4px;
   border-radius: 50%;
   color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.15s ease;
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
 }
 
 .icon-btn:hover {
@@ -245,23 +261,27 @@ body {
   color: #ef4444;
 }
 
-/* 대분류 탭 네비게이션 */
+/* 대분류 탭 네비게이션 (중앙 정렬) */
 .main-mode-nav {
   display: flex;
-  gap: 8px;
-  margin-top: 16px;
-  margin-bottom: 14px;
-  padding: 4px;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 6px auto 6px auto;
+  max-width: 440px;
+  width: 100%;
+  padding: 3px;
   background-color: var(--bg-elevated);
   border-radius: var(--radius-sm);
+  flex-shrink: 0;
 }
 
 .mode-tab {
   flex: 1;
   border: none;
   background: transparent;
-  padding: 8px 12px;
-  font-size: 14px;
+  padding: 6px 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text-muted);
   border-radius: 6px;
@@ -282,39 +302,42 @@ body {
   font-weight: 700;
 }
 
-/* 프리셋 알약 탭 (Pill Buttons) */
+/* 프리셋 알약 탭 (Pill Buttons - 완전 대칭 중앙 정렬) */
 .pill-bar-wrapper {
-  margin-bottom: 18px;
+  margin: 0 auto 6px auto;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .pill-container {
   display: flex;
+  justify-content: center;
+  align-items: center;
   gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: thin;
-}
-
-.pill-container::-webkit-scrollbar {
-  height: 4px;
-}
-
-.pill-container::-webkit-scrollbar-thumb {
-  background: var(--border-subtle);
-  border-radius: 4px;
+  width: 100%;
+  flex-wrap: wrap;
+  padding: 2px 0;
 }
 
 .pill-btn {
   border: 1px solid var(--border-strong);
   background-color: var(--bg-surface);
   color: var(--text-main);
-  padding: 7px 16px;
+  padding: 0 14px;
+  height: 34px;
   border-radius: var(--radius-pill);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .pill-btn:hover {
@@ -322,7 +345,7 @@ body {
   color: var(--color-green);
 }
 
-/* 활성 알약 버튼: 이미지와 동일하게 녹색 테두리 및 텍스트 */
+/* 활성 알약 버튼 */
 .pill-btn.active {
   border-color: var(--color-green);
   color: var(--color-green);
@@ -334,25 +357,29 @@ body {
   border-style: dashed;
 }
 
-/* 시험/실습 공지 배너 */
+/* 시험/실습 공지 배너 (중앙 정렬 캡슐 뱃지) */
 .exam-notice-banner {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 8px;
   background-color: var(--color-green-light);
   border: 1px solid var(--color-green-border);
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  margin-bottom: 16px;
-  font-size: 13px;
+  padding: 4px 14px;
+  border-radius: var(--radius-pill);
+  margin: 0 auto 8px auto;
+  font-size: 12px;
+  width: fit-content;
+  max-width: 90%;
   animation: fadeIn 0.3s ease;
+  flex-shrink: 0;
 }
 
 .notice-tag {
   background-color: var(--color-green);
   color: #ffffff;
   padding: 2px 7px;
-  border-radius: 4px;
+  border-radius: var(--radius-pill);
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
@@ -363,24 +390,30 @@ body {
   font-weight: 500;
 }
 
-/* 중앙 원형 타이머/시계 영역 */
+/* 중앙 원형 타이머/시계 영역 (스크롤 방지 유연 레이아웃) */
 .clock-display-area {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px 0 28px;
+  padding: 2px 0;
+  margin: 0;
+  overflow: hidden;
 }
 
 .circular-dial-wrapper {
   position: relative;
-  width: 420px;
-  height: 420px;
+  width: auto;
+  height: 100%;
+  max-height: min(420px, 42vh);
+  aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 14px 0;
+  margin: auto 0;
+  flex-shrink: 1;
 }
 
 .dial-svg {
@@ -417,7 +450,8 @@ body {
   stroke: var(--color-green);
   stroke-width: 3.2;
   stroke-linecap: butt;
-  stroke-dasharray: 1017.88; /* 2 * PI * 162 */
+  stroke-dasharray: 1017.88;
+  /* 2 * PI * 162 */
   stroke-dashoffset: 0;
   transform: rotate(-90deg);
   transform-origin: 180px 180px;
@@ -481,10 +515,10 @@ body {
   font-family: var(--font-family-mono);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
-  font-size: 58px;
+  font-size: 46px;
   font-weight: 800;
   line-height: 1.1;
-  letter-spacing: -1.5px;
+  letter-spacing: -1.2px;
 }
 
 .time-hhmm {
@@ -528,25 +562,26 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  margin-top: 20px;
+  gap: 8px;
+  margin-top: 10px;
   width: 100%;
+  flex-shrink: 0;
 }
 
 /* 시작 버튼 위 상태 및 조작 안내문 */
 .timer-guide-message {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-body);
   text-align: center;
-  padding: 6px 18px;
+  padding: 4px 16px;
   background-color: var(--bg-surface);
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-strong);
   letter-spacing: -0.3px;
   transition: all 0.2s ease;
   max-width: 95%;
-  line-height: 1.4;
+  line-height: 1.35;
   word-break: keep-all;
 }
 
@@ -554,14 +589,14 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .timer-buttons-row .btn {
-  width: 116px;
-  height: 44px;
-  padding: 0 12px;
+  width: 110px;
+  height: 40px;
+  padding: 0 10px;
   justify-content: center;
   white-space: nowrap;
   flex-shrink: 0;
@@ -625,24 +660,25 @@ body {
   font-size: 12px;
 }
 
-/* 하단 푸터 및 동기화 고지 */
+/* 하단 푸터 및 동기화 고지 (슬림 콤팩트 디자인) */
 .bottom-footer {
   margin-top: auto;
-  padding-top: 18px;
+  padding-top: 4px;
   border-top: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
+  flex-shrink: 0;
 }
 
 .footer-info-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .footer-main-text {
-  font-size: 13px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -654,8 +690,13 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2px;
+  padding: 1px;
   border-radius: 50%;
+}
+
+.info-icon-btn svg {
+  width: 14px;
+  height: 14px;
 }
 
 .info-icon-btn:hover {
@@ -665,16 +706,17 @@ body {
 .sync-mini-details {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
+  gap: 4px;
+  font-size: 11px;
   color: var(--text-light);
   flex-wrap: wrap;
 }
 
 .sync-chip {
   background-color: var(--bg-primary);
-  padding: 2px 8px;
+  padding: 1px 6px;
   border-radius: 4px;
+  font-size: 10px;
 }
 
 .sync-action-link {
@@ -683,7 +725,7 @@ body {
   color: var(--color-green);
   cursor: pointer;
   text-decoration: underline;
-  font-size: 12px;
+  font-size: 10px;
   padding: 0;
   margin-left: auto;
 }
@@ -905,7 +947,8 @@ body {
   gap: 16px;
 }
 
-.radio-label, .checkbox-label {
+.radio-label,
+.checkbox-label {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -937,245 +980,445 @@ body {
    디바이스별 반응형 레이아웃 (PC 전체화면 vs 모바일 콤팩트 뷰)
    ========================================================================== */
 
-/* 1. PC 접속 시: 브라우저 뷰포트 전체화면 (Full Viewport Presentation) */
+/* 1. PC 접속 시: 브라우저 뷰포트 전체화면 (Full Viewport Presentation, 스크롤바 0%) */
 @media (min-width: 769px) {
   body {
     padding: 0;
     background-color: var(--bg-primary);
-    min-height: 100vh;
-    overflow-x: hidden;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
   }
 
   .app-container {
     max-width: 100vw;
     width: 100vw;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
     border-radius: 0;
     box-shadow: none;
     border: none;
     background-color: var(--bg-primary);
-    padding: 24px 48px 20px 48px;
+    padding: 10px 36px 8px 36px;
     justify-content: space-between;
+    overflow: hidden;
   }
 
-  /* 상단 헤더 균형 배치 */
+  /* 상단 헤더: 슬림 콤팩트 */
   .top-header {
-    padding-bottom: 18px;
+    padding-bottom: 6px;
+    flex-shrink: 0;
   }
 
   .header-title {
-    font-size: 22px;
+    font-size: 18px;
+  }
+
+  .main-mode-nav {
+    margin: 4px auto;
+    max-width: 440px;
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  .pill-bar-wrapper {
+    margin: 3px auto 6px auto;
+    max-width: 660px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .pill-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    flex-wrap: nowrap;
   }
 
   /* 시험 공지 배너 */
   .exam-notice-banner {
-    max-width: 860px;
-    margin: 0 auto 12px auto;
-    font-size: 15px;
-    padding: 10px 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 600px;
+    margin: 0 auto 6px auto;
+    font-size: 12px;
+    padding: 4px 16px;
+    border-radius: var(--radius-pill);
+    flex-shrink: 0;
   }
 
   /* 중앙 원형 시계/타이머 영역 상하 중앙 배치 */
   .clock-display-area {
     flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    margin: 12px 0;
+    margin: 0;
+    padding: 2px 0;
+    overflow: hidden;
   }
 
-  /* 다이얼 크기 PC 대화면 맞춤 확대 (노트북 및 모니터 비율 최적화) */
+  /* 다이얼 크기 PC 대화면 맞춤: 뷰포트 높이에 비례하여 스크롤바 절대 미발생 */
   .circular-dial-wrapper {
-    width: min(580px, 58vh);
-    height: min(580px, 58vh);
-    margin: 14px 0;
+    width: auto;
+    height: 100%;
+    max-height: min(440px, 44vh);
+    aspect-ratio: 1 / 1;
+    margin: auto 0;
+    flex-shrink: 1;
   }
 
-  /* 메인 시간 텍스트 확대 (전광판 가독성) */
+  /* 메인 시간 텍스트 */
   .time-main-display {
-    font-size: min(88px, 9.6vh);
-    letter-spacing: -2px;
+    font-size: min(58px, 6.6vh);
+    letter-spacing: -1.2px;
   }
 
-  /* 날짜 및 타겟 라벨 확대 */
-  .target-label {
-    font-size: 24px;
-    margin-bottom: 8px;
-  }
-
-  .time-sub-info {
-    font-size: 20px;
-    margin-top: 14px;
-  }
-
-  .exam-progress-badge {
-    padding: 7px 18px;
-    font-size: 16px;
-    margin-top: 14px;
-  }
-
-  /* 타이머 조작 버튼 패널 */
-  .timer-control-panel {
-    margin-top: 22px;
-    gap: 14px;
-  }
-
-  .timer-guide-message {
-    font-size: 17px;
-    padding: 8px 24px;
-  }
-
-  .timer-buttons-row {
-    gap: 14px;
-  }
-
-  .timer-buttons-row .btn, .btn-timer-action {
-    width: 140px;
-    height: 48px;
-    padding: 0 16px;
-    font-size: 16px;
-    flex-shrink: 0;
-  }
-
-  /* 하단 푸터 */
-  .bottom-footer {
-    padding-top: 16px;
-  }
-}
-
-/* 2. 모바일 접속 시: 현재와 같은 단정한 콤팩트 카드 뷰 */
-@media (max-width: 768px) {
-  body {
-    padding: 12px 8px;
-    justify-content: flex-start;
-  }
-
-  .app-container {
-    width: 100%;
-    max-width: 680px;
-    min-height: 92vh;
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-md);
-    padding: 20px 18px;
-  }
-
-  .circular-dial-wrapper {
-    width: min(390px, 90vw);
-    height: min(390px, 90vw);
-    margin: 12px 0;
-  }
-
-  .time-main-display {
-    font-size: 56px;
-  }
-
+  /* 날짜 및 타겟 라벨 */
   .target-label {
     font-size: 18px;
+    margin-bottom: 4px;
   }
 
   .time-sub-info {
     font-size: 15px;
-  }
-}
-
-/* 3. 초소형 스마트폰 세로 화면 */
-@media (max-width: 480px) {
-  body {
-    padding: 8px 4px;
+    margin-top: 6px;
   }
 
-  .app-container {
-    padding: 16px 14px;
-    border-radius: var(--radius-sm);
+  .exam-progress-badge {
+    padding: 3px 12px;
+    font-size: 12px;
+    margin-top: 6px;
   }
 
-  .circular-dial-wrapper {
-    width: min(340px, 88vw);
-    height: min(340px, 88vw);
-    margin: 10px 0;
+  /* 타이머 조작 버튼 패널 */
+  .timer-control-panel {
+    margin-top: 6px;
+    gap: 6px;
+    flex-shrink: 0;
   }
 
-  .time-main-display {
-    font-size: 46px;
-  }
-
-  .target-label {
-    font-size: 16px;
-  }
-
-  .time-sub-info {
-    font-size: 14px;
+  .timer-guide-message {
+    font-size: 13px;
+    padding: 3px 16px;
   }
 
   .timer-buttons-row {
     gap: 8px;
   }
 
-  .timer-buttons-row .btn {
-    width: 96px;
-    height: 40px;
-    padding: 0 6px;
-    font-size: 13px;
+  .timer-buttons-row .btn,
+  .btn-timer-action {
+    width: 110px;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 14px;
+    flex-shrink: 0;
   }
 
-  .sync-info-grid, .checkbox-list {
-    grid-template-columns: 1fr;
+  /* 하단 푸터: 슬림 콤팩트 */
+  .bottom-footer {
+    padding-top: 4px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .footer-main-text {
+    font-size: 11px;
+  }
+
+  .sync-mini-details {
+    font-size: 11px;
+    gap: 4px;
   }
 }
 
-/* ==========================================================================
-   F11 전체화면 (시험 빔프로젝터 프레젠테이션 모드)
-   ========================================================================== */
+/* 2. 모바일 접속 시: 화면 가득 차며 스크롤바가 없는 콤팩트 뷰 */
+@media (max-width: 768px) {
+  body {
+    padding: 0;
+    justify-content: center;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 6px 12px 4px 12px;
+    overflow: hidden;
+    justify-content: space-between;
+  }
+
+  /* 모바일 상단 헤더 */
+  .top-header {
+    padding-bottom: 3px;
+    flex-shrink: 0;
+  }
+
+  .header-title {
+    font-size: 15px;
+  }
+
+  .sync-status-pill {
+    font-size: 10px;
+    padding: 1px 6px;
+  }
+
+  .icon-btn {
+    padding: 3px;
+  }
+
+  .icon-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .main-mode-nav {
+    margin-top: 3px;
+    margin-bottom: 3px;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+
+  .mode-tab {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+
+  .pill-bar-wrapper {
+    margin-bottom: 3px;
+    flex-shrink: 0;
+  }
+
+  .pill-btn {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  .exam-notice-banner {
+    margin-bottom: 3px;
+    padding: 3px 8px;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  .clock-display-area {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .circular-dial-wrapper {
+    width: auto;
+    height: 100%;
+    max-height: min(260px, 34vh);
+    aspect-ratio: 1 / 1;
+    margin: auto 0;
+    flex-shrink: 1;
+  }
+
+  .time-main-display {
+    font-size: min(34px, 4.6vh);
+    letter-spacing: -0.8px;
+  }
+
+  .target-label {
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  .time-sub-info {
+    font-size: 11px;
+    margin-top: 3px;
+  }
+
+  .exam-progress-badge {
+    padding: 2px 7px;
+    font-size: 10px;
+    margin-top: 3px;
+  }
+
+  .timer-control-panel {
+    margin-top: 4px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .timer-guide-message {
+    font-size: 11px;
+    padding: 2px 10px;
+    max-width: 98%;
+  }
+
+  .timer-buttons-row {
+    gap: 6px;
+  }
+
+  .timer-buttons-row .btn {
+    width: 82px;
+    height: 32px;
+    padding: 0 4px;
+    font-size: 12px;
+  }
+
+  /* 모바일 하단 푸터 */
+  .bottom-footer {
+    padding-top: 3px;
+    gap: 1px;
+    flex-shrink: 0;
+  }
+
+  .footer-main-text {
+    font-size: 10px;
+  }
+
+  .info-icon-btn svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .sync-mini-details {
+    font-size: 10px;
+    gap: 3px;
+  }
+
+  .sync-chip {
+    padding: 1px 5px;
+    font-size: 9px;
+  }
+
+  .sync-action-link {
+    font-size: 9px;
+  }
+}
+
+/* 3. 초소형 스마트폰 및 저높이 화면 최적화 */
+@media (max-width: 480px), (max-height: 600px) {
+  .app-container {
+    padding: 4px 8px 3px 8px;
+  }
+
+  .circular-dial-wrapper {
+    max-height: min(210px, 30vh);
+  }
+
+  .time-main-display {
+    font-size: min(28px, 4.2vh);
+    letter-spacing: -0.6px;
+  }
+
+  .target-label {
+    font-size: 12px;
+  }
+
+  .timer-buttons-row .btn {
+    width: 76px;
+    height: 30px;
+    font-size: 11px;
+  }
+
+  .timer-guide-message {
+    font-size: 10px;
+    padding: 1px 8px;
+  }
+}
+
+/* 4. F11 전체화면 (시험 빔프로젝터 프레젠테이션 모드) */
 body.fullscreen-active {
   padding: 0;
+  height: 100vh;
+  overflow: hidden;
   background-color: var(--bg-surface);
 }
 
 body.fullscreen-active .app-container {
   max-width: 100vw;
-  min-height: 100vh;
+  width: 100vw;
+  height: 100vh;
   border-radius: 0;
   box-shadow: none;
-  padding: 32px 48px;
+  padding: 12px 36px 8px 36px;
+  overflow: hidden;
+}
+
+body.fullscreen-active .top-header {
+  padding-bottom: 6px;
 }
 
 body.fullscreen-active .circular-dial-wrapper {
-  width: min(640px, 64vh);
-  height: min(640px, 64vh);
+  max-height: min(500px, 50vh);
 }
 
 body.fullscreen-active .time-main-display {
-  font-size: min(96px, 10.5vh);
+  font-size: min(68px, 7.5vh);
 }
 
 body.fullscreen-active .target-label {
-  font-size: 28px;
-  margin-bottom: 10px;
+  font-size: 22px;
+  margin-bottom: 4px;
 }
 
 body.fullscreen-active .time-sub-info {
-  font-size: 22px;
-  margin-top: 16px;
+  font-size: 17px;
+  margin-top: 8px;
 }
 
 body.fullscreen-active .exam-notice-banner {
-  font-size: 18px;
-  padding: 14px 20px;
+  font-size: 14px;
+  padding: 6px 16px;
 }
 
 body.fullscreen-active .notice-tag {
-  font-size: 14px;
-  padding: 4px 10px;
+  font-size: 12px;
+  padding: 3px 8px;
+}
+
+body.fullscreen-active .bottom-footer {
+  padding-top: 4px;
 }
 
 /* 애니메이션 효과 */
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
