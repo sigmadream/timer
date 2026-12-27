@@ -1,7 +1,7 @@
 /**
- * 표준 서버 시간 및 시험·실습 타이머 애플리케이션 (app.js)
- * - KRISS / 공용 NTP 동기화 (Cristian 알고리즘 기반 네트워크 지연 보정)
- * - 원형 게이지 표준 서버 시간 디스플레이 (SVG + 동적 노브)
+ * 시계 및 시험·실습 타이머 애플리케이션 (app.js)
+ * - 기기 시계와 수동 시간 보정
+ * - 원형 게이지 시계 디스플레이 (SVG + 동적 노브)
  * - 시험/실습 전용 카운트다운, 스톱워치 및 Web Audio 사운드 알림
  */
 
@@ -12,17 +12,9 @@
   // 1. 상태 관리 객체 (State)
   // =========================================================================
   const state = {
-    // 동기화 관련
+    // 시간 표시 설정
     sync: {
-      offsetMs: 0,           // 서버시간 - 로컬시스템시간 (밀리초)
       manualOffsetMs: 0,     // 사용자 수동 미세조정 오차
-      rttMs: 0,              // 네트워크 왕복 지연
-      serverName: '국내 표준시(KRISS) 확인중',
-      method: '국내 표준시 API',
-      status: 'initial',     // 'synced', 'local', 'syncing', 'error'
-      lastSyncTime: null,
-      serverUrl: 'http://localhost:8000/api/time',
-      autoSyncIntervalId: null,
       showMilliseconds: false
     },
 
@@ -80,8 +72,6 @@
   const DOM = {
     appContainer: document.getElementById('appContainer'),
     pageMainTitle: document.getElementById('pageMainTitle'),
-    syncStatusBadge: document.getElementById('syncStatusBadge'),
-    syncBadgeText: document.getElementById('syncBadgeText'),
     soundToggleBtn: document.getElementById('soundToggleBtn'),
     themeToggleBtn: document.getElementById('themeToggleBtn'),
     fullscreenBtn: document.getElementById('fullscreenBtn'),
@@ -123,22 +113,12 @@
     // 하단 푸터
     footerNoticeText: document.getElementById('footerNoticeText'),
     btnOpenSyncModal: document.getElementById('btnOpenSyncModal'),
-    syncSourceChip: document.getElementById('syncSourceChip'),
     syncOffsetChip: document.getElementById('syncOffsetChip'),
-    btnQuickSync: document.getElementById('btnQuickSync'),
 
     // 모달들
     syncModalBackdrop: document.getElementById('syncModalBackdrop'),
     btnCloseSyncModal: document.getElementById('btnCloseSyncModal'),
     btnConfirmSyncModal: document.getElementById('btnConfirmSyncModal'),
-    modalSyncBadge: document.getElementById('modalSyncBadge'),
-    modalSyncMethod: document.getElementById('modalSyncMethod'),
-    modalSyncServer: document.getElementById('modalSyncServer'),
-    modalSyncOffset: document.getElementById('modalSyncOffset'),
-    modalSyncDelay: document.getElementById('modalSyncDelay'),
-    modalSyncLastTime: document.getElementById('modalSyncLastTime'),
-    syncServerUrlInput: document.getElementById('syncServerUrlInput'),
-    btnModalSyncNow: document.getElementById('btnModalSyncNow'),
     toggleMilliseconds: document.getElementById('toggleMilliseconds'),
     manualOffsetValue: document.getElementById('manualOffsetValue'),
     btnOffsetMinus100: document.getElementById('btnOffsetMinus100'),
@@ -267,105 +247,16 @@
   }
 
   // =========================================================================
-  // 4. 고정밀 시간 동기화 엔진 (Cristian's Algorithm & NTP)
+  // 4. 기기 시계 및 수동 보정
   // =========================================================================
 
-  // 현재 동기화 보정된 정확한 타임스탬프 (밀리초) 반환
   function getSynchronizedNow() {
-    return Date.now() + state.sync.offsetMs + state.sync.manualOffsetMs;
+    return Date.now() + state.sync.manualOffsetMs;
   }
 
-  // 동기화 요청 실행 (국내 API 우선, 없는 경우 즉시 로컬 시스템 시계 사용)
-  async function performTimeSync() {
-    state.sync.status = 'syncing';
-    updateSyncUI();
-
-    const t0 = performance.now();
-    const clientSendEpoch = Date.now();
-
-    // 1차: 국내 표준시 API (KRISS 연동 서버) 동기화 시도
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2000);
-
-      const response = await fetch(`${state.sync.serverUrl}?client_time=${clientSendEpoch}`, {
-        cache: 'no-store',
-        signal: controller.signal
-      });
-      clearTimeout(timeoutId);
-
-      if (response.ok) {
-        const t3 = performance.now();
-        const data = await response.json();
-        const rtt = t3 - t0;
-
-        // 서버에서 제공한 보정 타임스탬프 (초 -> ms)
-        const serverTimeMs = data.server_time * 1000;
-        const estimatedServerNow = serverTimeMs + (rtt / 2);
-        const measuredOffset = estimatedServerNow - Date.now();
-
-        state.sync.offsetMs = Math.round(measuredOffset);
-        state.sync.rttMs = Math.round(rtt * 100) / 100;
-        state.sync.serverName = data.ntp_status.server_name || 'KRISS (한국표준과학연구원)';
-        state.sync.method = '국내 KRISS 표준시 API 동기화';
-        state.sync.status = 'synced';
-        state.sync.lastSyncTime = new Date();
-
-        updateSyncUI();
-        return;
-      }
-    } catch (e) {
-      console.info('국내 시간 동기화 API 미감지, 로컬 시스템 시계를 사용합니다.');
-    }
-
-    // 2차: 국내 API가 없는 경우 즉시 로컬 시스템 시계 사용
-    state.sync.offsetMs = 0;
-    state.sync.rttMs = 0;
-    state.sync.serverName = '로컬 PC 시스템 시계 (국내 API 미연결)';
-    state.sync.method = '로컬 시스템 기준';
-    state.sync.status = 'local';
-    state.sync.lastSyncTime = new Date();
-    updateSyncUI();
-  }
-
-  // 동기화 상태 UI 반영
   function updateSyncUI() {
-    const totalOffset = state.sync.offsetMs + state.sync.manualOffsetMs;
-    const sign = totalOffset >= 0 ? '+' : '';
-    const offsetStr = `${sign}${totalOffset} ms`;
-
-    // 헤더 상태 배지
-    const dot = DOM.syncStatusBadge.querySelector('.status-dot');
-    dot.className = 'status-dot';
-
-    if (state.sync.status === 'synced') {
-      dot.classList.add('online');
-      DOM.syncBadgeText.textContent = `국내 표준시 동기화됨 (${sign}${(totalOffset / 1000).toFixed(2)}s)`;
-      DOM.modalSyncBadge.textContent = '동기화 완료';
-      DOM.modalSyncBadge.className = 'badge';
-    } else if (state.sync.status === 'syncing') {
-      dot.classList.add('warning');
-      DOM.syncBadgeText.textContent = '동기화 진행중...';
-      DOM.modalSyncBadge.textContent = '동기화 중';
-    } else {
-      dot.classList.add('warning');
-      DOM.syncBadgeText.textContent = '로컬 시계 사용중';
-      DOM.modalSyncBadge.textContent = '로컬 시계 (국내 API 미연결)';
-    }
-
-    // 푸터 미니 칩
-    DOM.syncSourceChip.textContent = `기준: ${state.sync.serverName}`;
-    DOM.syncOffsetChip.textContent = `오차: ${offsetStr}`;
-
-    // 모달 내부 상세 항목
-    DOM.modalSyncMethod.textContent = state.sync.method;
-    DOM.modalSyncServer.textContent = state.sync.serverName;
-    DOM.modalSyncOffset.textContent = offsetStr;
-    DOM.modalSyncDelay.textContent = `${state.sync.rttMs} ms`;
-    DOM.modalSyncLastTime.textContent = state.sync.lastSyncTime
-      ? state.sync.lastSyncTime.toLocaleTimeString('ko-KR')
-      : '-';
-
+    const sign = state.sync.manualOffsetMs >= 0 ? '+' : '';
+    DOM.syncOffsetChip.textContent = `수동 보정: ${sign}${state.sync.manualOffsetMs} ms`;
     DOM.manualOffsetValue.textContent = `${state.sync.manualOffsetMs >= 0 ? '+' : ''}${state.sync.manualOffsetMs} ms`;
   }
 
@@ -815,7 +706,6 @@
         soundMuted: state.soundMuted,
         showMilliseconds: state.sync.showMilliseconds,
         manualOffsetMs: state.sync.manualOffsetMs,
-        offsetMs: state.sync.offsetMs,
         exam: {
           status: state.exam.status,
           title: state.exam.title,
@@ -868,8 +758,14 @@
       if (typeof saved.manualOffsetMs === 'number') {
         state.sync.manualOffsetMs = saved.manualOffsetMs;
       }
-      if (typeof saved.offsetMs === 'number') {
-        state.sync.offsetMs = saved.offsetMs;
+      if (typeof saved.offsetMs === 'number' && Number.isFinite(saved.offsetMs)) {
+        // 이전 서버 보정 기준으로 저장된 타임스탬프를 기기 시계 기준으로 변환한다.
+        for (const timer of [saved.exam, saved.lab]) {
+          if (!timer) continue;
+          for (const key of ['startTimestamp', 'endTimestamp', 'pauseTimestamp']) {
+            if (typeof timer[key] === 'number') timer[key] -= saved.offsetMs;
+          }
+        }
       }
 
       // 시험 타이머 상태 복원
@@ -1016,11 +912,11 @@
 
     // 제목 업데이트
     if (newMode === 'clock') {
-      DOM.pageMainTitle.textContent = '서버 시간';
-      DOM.footerNoticeText.textContent = '서버 시간 기준이며, 오차가 있을 수 있습니다.';
+      DOM.pageMainTitle.textContent = '기기 시간';
+      DOM.footerNoticeText.textContent = '기기 시계 기준이며, 오차가 있을 수 있습니다.';
     } else if (newMode === 'exam') {
       DOM.pageMainTitle.textContent = '시험 타이머';
-      DOM.footerNoticeText.textContent = '표준 NTP 동기화 시간 기준 카운트다운 타이머입니다.';
+      DOM.footerNoticeText.textContent = '기기 시계 기준 카운트다운 타이머입니다.';
     } else if (newMode === 'lab') {
       DOM.pageMainTitle.textContent = '실습 타이머';
       DOM.footerNoticeText.textContent = '실습 및 과제 시간 측정용 스톱워치입니다.';
@@ -1235,18 +1131,12 @@
     DOM.fullscreenBtn.addEventListener('click', toggleFullscreen);
     DOM.menuToggleBtn.addEventListener('click', openSyncModal);
 
-    // 하단 푸터 동기화 버튼
+    // 하단 푸터 시간 설정 버튼
     DOM.btnOpenSyncModal.addEventListener('click', openSyncModal);
-    DOM.btnQuickSync.addEventListener('click', performTimeSync);
 
-    // 동기화 모달 이벤트
+    // 시간 설정 모달 이벤트
     DOM.btnCloseSyncModal.addEventListener('click', closeSyncModal);
     DOM.btnConfirmSyncModal.addEventListener('click', closeSyncModal);
-    DOM.btnModalSyncNow.addEventListener('click', () => {
-      const customUrl = DOM.syncServerUrlInput.value.trim();
-      if (customUrl) state.sync.serverUrl = customUrl;
-      performTimeSync();
-    });
 
     // 밀리초 토글
     DOM.toggleMilliseconds.addEventListener('change', e => {
@@ -1294,9 +1184,7 @@
     // 창 닫힘/새로고침 시 직전 상태 자동 저장
     window.addEventListener('beforeunload', saveAppState);
 
-    // 초기 동기화 및 5분 주기 자동 동기화
-    performTimeSync();
-    state.sync.autoSyncIntervalId = setInterval(performTimeSync, 5 * 60 * 1000);
+    updateSyncUI();
 
     // 최초 렌더 루프 가동
     requestAnimationFrame(animationLoop);
